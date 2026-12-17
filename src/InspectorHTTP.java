@@ -1,6 +1,11 @@
+import java.io.IOException;
+import java.net.ConnectException;
+import java.net.URI;
 import java.net.http.HttpClient;
+import java.net.http.HttpConnectTimeoutException;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -38,3 +43,35 @@ public class InspectorHTTP {
                 Files.writeString(Path.of("pagina.html"), cuerpo);
                 System.out.println("HTML guardado en pagina.html");
             }
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("La URL no es válida. ¿Falta https:// o hay espacios?");
+        } catch (HttpConnectTimeoutException e) {
+            System.out.println("Se agotó el tiempo para conectar con el servidor.");
+        } catch (HttpTimeoutException e) {
+            System.out.println("El servidor tardó demasiado en responder (más de 4 segundos).");
+        } catch (ConnectException e) {
+            System.out.println("No se pudo conectar con el servidor. Revisa el nombre o tu conexión.");
+        } catch (IOException e) {
+            System.out.println("Error de red o al guardar el fichero: " + e.getMessage());
+        } catch (InterruptedException e) {
+            System.out.println("Petición interrumpida.");
+        } finally {
+            sc.close();
+        }
+    }
+
+    private static String obtenerSignificado(int codigo) {
+        if (codigo >= 200 && codigo < 300) {
+            return "Éxito";
+        } else if (codigo >= 300 && codigo < 400) {
+            return "Redirección";
+        } else if (codigo >= 400 && codigo < 500) {
+            return "Error del cliente";
+        } else if (codigo >= 500 && codigo < 600) {
+            return "Error del servidor";
+        } else {
+            return "Otro código";
+        }
+    }
+}
